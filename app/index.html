@@ -285,4 +285,11 @@ if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().t
 importLegacyData();
 db.suppliers=db.suppliers||[];db.supplierPurchases=db.supplierPurchases||[];
 refreshStats();
+</script><script>
+(async function(){try{let h=location.hash;if(!h.startsWith('#restore='))return;history.replaceState(null,'',location.pathname);
+let b64=h.slice(9).replace(/-/g,'+').replace(/_/g,'/');let bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+let txt=await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+let data=JSON.parse(txt);let d=data&&data.db?data.db:data;
+let ids=new Set((db.customers||[]).map(x=>String(x.id)));if((d.customers||[]).every(c=>ids.has(String(c.id)))&&(d.customers||[]).length){toast('این اطلاعات قبلاً وارد شده');return}
+pendingRestore=d;setTimeout(()=>restorePage('لینک انتقال اطلاعات'),300)}catch(e){toast('لینک انتقال معتبر نیست')}})();
 </script></body></html>
